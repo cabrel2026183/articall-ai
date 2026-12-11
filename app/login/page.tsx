@@ -15,6 +15,7 @@ const METIERS: { valeur: Trade; icone: string; nom: string }[] = [
 type PendingMetadata = {
   pending_company_name?: string;
   pending_trade?: string;
+  pending_technician_skills?: string[];
 };
 
 export default function LoginPage() {
@@ -55,6 +56,16 @@ export default function LoginPage() {
     }
   }
 
+  async function lierCompteTechnicien(competences: string[]) {
+    const { error } = await supabase.rpc("lier_compte_technicien", {
+      p_skills: competences,
+    });
+
+    if (error) {
+      console.error("Erreur rattachement technicien :", error);
+    }
+  }
+
   async function envoyerEmailBienvenue(
     adresseEmail: string,
     nomEntreprise: string
@@ -72,6 +83,22 @@ export default function LoginPage() {
       // On ne bloque jamais l'inscription si l'email de bienvenue échoue.
       console.error("Erreur envoi email de bienvenue :", erreur);
     }
+  }
+
+  async function redirigerSelonRole(userId: string) {
+    const { data: profil } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (profil?.role === "technicien") {
+      router.push("/technicien");
+    } else {
+      router.push("/");
+    }
+
+    router.refresh();
   }
 
   async function inscription(event: FormEvent<HTMLFormElement>) {
@@ -171,8 +198,16 @@ export default function LoginPage() {
           if (data.user.email) {
             await envoyerEmailBienvenue(data.user.email, nomEntreprise);
           }
+        } else if (
+          meta?.pending_technician_skills &&
+          meta.pending_technician_skills.length > 0
+        ) {
+          await lierCompteTechnicien(meta.pending_technician_skills);
         }
       }
+
+      await redirigerSelonRole(data.user.id);
+      return;
     }
 
     router.push("/");
@@ -185,7 +220,7 @@ export default function LoginPage() {
         @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap");
 
         .login-page {
-          --ink: #0b1220;
+          --ink: #0e1013;
           --electric: #3b82f6;
           --copper: #ea8c55;
           --paper: #f8fafc;
@@ -195,15 +230,15 @@ export default function LoginPage() {
           font-family: "Inter", system-ui, sans-serif;
           background: radial-gradient(
               circle at 15% 20%,
-              rgba(59, 130, 246, 0.22),
+              rgba(59, 130, 246, 0.07),
               transparent 45%
             ),
             radial-gradient(
               circle at 85% 80%,
-              rgba(234, 140, 85, 0.16),
+              rgba(234, 140, 85, 0.1),
               transparent 50%
             ),
-            linear-gradient(160deg, #0b1220 0%, #0f1b38 55%, #0b1220 100%);
+            linear-gradient(160deg, #0e1013 0%, #151820 55%, #0e1013 100%);
           position: relative;
           overflow-x: hidden;
         }
@@ -211,7 +246,7 @@ export default function LoginPage() {
         .login-lines {
           position: absolute;
           inset: 0;
-          opacity: 0.25;
+          opacity: 0.12;
           pointer-events: none;
         }
 
@@ -251,6 +286,8 @@ export default function LoginPage() {
         }
 
         .login-topbar-wordmark {
+          display: block;
+          text-decoration: none;
           font-family: "Space Grotesk", sans-serif;
           font-size: 20px;
           font-weight: 800;
@@ -274,6 +311,7 @@ export default function LoginPage() {
         .login-mode-toggle {
           font-size: 13px;
           color: var(--slate);
+          text-align: right;
         }
 
         .login-mode-toggle button {
@@ -289,6 +327,25 @@ export default function LoginPage() {
 
         .login-mode-toggle button:hover {
           text-decoration: underline;
+        }
+
+        .login-mode-toggle a {
+          color: var(--electric);
+          font-weight: 700;
+          font-size: 13px;
+          text-decoration: none;
+          margin-left: 6px;
+        }
+
+        .login-mode-toggle a:hover {
+          text-decoration: underline;
+        }
+
+        .login-technicien-link {
+          display: block;
+          margin-top: 4px;
+          font-size: 12px;
+          color: var(--slate);
         }
 
         .login-main {
@@ -319,8 +376,8 @@ export default function LoginPage() {
         }
 
         .login-card {
-          background: rgba(15, 23, 42, 0.65);
-          border: 1px solid rgba(148, 163, 184, 0.18);
+          background: rgba(24, 27, 34, 0.75);
+          border: 1px solid rgba(148, 163, 184, 0.14);
           border-radius: 22px;
           padding: 32px;
           backdrop-filter: blur(14px);
@@ -358,7 +415,7 @@ export default function LoginPage() {
 
         .login-field input:focus-visible {
           border-color: var(--electric);
-          box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+          box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
         }
 
         .login-metiers-label {
@@ -407,16 +464,40 @@ export default function LoginPage() {
         }
 
         .login-metier-card:hover {
-          border-color: rgba(59, 130, 246, 0.4);
+          border-color: rgba(148, 163, 184, 0.45);
         }
 
         .login-metier-card.actif {
           border-color: var(--electric);
-          background: rgba(59, 130, 246, 0.14);
+          background: rgba(255, 255, 255, 0.07);
         }
 
         .login-metier-card.actif .login-metier-card-nom {
           color: var(--paper);
+        }
+
+        .login-conditions {
+          display: flex;
+          align-items: flex-start;
+          gap: 10px;
+          margin: 6px 0 4px;
+          font-size: 13px;
+          line-height: 1.5;
+          color: var(--slate);
+          cursor: pointer;
+        }
+
+        .login-conditions input {
+          width: 16px;
+          height: 16px;
+          margin-top: 3px;
+          flex-shrink: 0;
+          accent-color: var(--electric);
+        }
+
+        .login-conditions a {
+          color: var(--paper);
+          text-decoration: underline;
         }
 
         .login-actions {
@@ -428,7 +509,7 @@ export default function LoginPage() {
           padding: 14px;
           border-radius: 11px;
           border: none;
-          background: linear-gradient(135deg, var(--electric), #1d4ed8);
+          background: var(--electric);
           color: white;
           font-weight: 700;
           font-size: 15px;
@@ -495,11 +576,7 @@ export default function LoginPage() {
 
       <header className="login-topbar">
         <div>
-          <a
-            href="/"
-            className="login-topbar-wordmark"
-            style={{ display: "block", color: "inherit", textDecoration: "none" }}
-          >
+          <a href="/" className="login-topbar-wordmark">
             ArtiCall<em> AI</em>
           </a>
           <div className="login-topbar-tagline">
@@ -537,6 +614,11 @@ export default function LoginPage() {
               </button>
             </>
           )}
+
+          <span className="login-technicien-link">
+            Vous êtes technicien ?
+            <a href="/inscription-technicien"> Inscrivez-vous ici</a>
+          </span>
         </div>
       </header>
 
@@ -628,15 +710,7 @@ export default function LoginPage() {
 
                 <label
                   htmlFor="signup-conditions"
-                  style={{
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: 10,
-                    margin: "4px 0 16px",
-                    fontSize: 13,
-                    lineHeight: 1.5,
-                    cursor: "pointer",
-                  }}
+                  className="login-conditions"
                 >
                   <input
                     id="signup-conditions"
@@ -645,30 +719,14 @@ export default function LoginPage() {
                     onChange={(event) =>
                       setAccepteConditions(event.target.checked)
                     }
-                    style={{
-                      width: 16,
-                      height: 16,
-                      marginTop: 3,
-                      flexShrink: 0,
-                    }}
                   />
                   <span>
                     J&apos;accepte les{" "}
-                    <a
-                      href="/cgu"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ color: "inherit", textDecoration: "underline" }}
-                    >
+                    <a href="/cgu" target="_blank" rel="noopener noreferrer">
                       conditions d&apos;utilisation
                     </a>
                     , les{" "}
-                    <a
-                      href="/cgv"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ color: "inherit", textDecoration: "underline" }}
-                    >
+                    <a href="/cgv" target="_blank" rel="noopener noreferrer">
                       conditions de vente
                     </a>{" "}
                     et la{" "}
@@ -676,7 +734,6 @@ export default function LoginPage() {
                       href="/confidentialite"
                       target="_blank"
                       rel="noopener noreferrer"
-                      style={{ color: "inherit", textDecoration: "underline" }}
                     >
                       politique de confidentialité
                     </a>
