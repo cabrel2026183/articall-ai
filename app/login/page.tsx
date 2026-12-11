@@ -33,6 +33,7 @@ export default function LoginPage() {
   const [chargement, setChargement] = useState(false);
   const [erreur, setErreur] = useState("");
   const [message, setMessage] = useState("");
+  const [accepteConditions, setAccepteConditions] = useState(false);
 
   async function finaliserInscription(
     nomEntreprise: string,
@@ -86,6 +87,13 @@ export default function LoginPage() {
 
     if (!companyName.trim()) {
       setErreur("Indiquez le nom de votre entreprise.");
+      return;
+    }
+
+    if (!accepteConditions) {
+      setErreur(
+        "Vous devez accepter les conditions d'utilisation et de vente, ainsi que la politique de confidentialité."
+      );
       return;
     }
 
@@ -617,6 +625,64 @@ export default function LoginPage() {
                     required
                   />
                 </div>
+
+                <label
+                  htmlFor="signup-conditions"
+                  style={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: 10,
+                    margin: "4px 0 16px",
+                    fontSize: 13,
+                    lineHeight: 1.5,
+                    cursor: "pointer",
+                  }}
+                >
+                  <input
+                    id="signup-conditions"
+                    type="checkbox"
+                    checked={accepteConditions}
+                    onChange={(event) =>
+                      setAccepteConditions(event.target.checked)
+                    }
+                    style={{
+                      width: 16,
+                      height: 16,
+                      marginTop: 3,
+                      flexShrink: 0,
+                    }}
+                  />
+                  <span>
+                    J&apos;accepte les{" "}
+                    <a
+                      href="/cgu"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ color: "inherit", textDecoration: "underline" }}
+                    >
+                      conditions d&apos;utilisation
+                    </a>
+                    , les{" "}
+                    <a
+                      href="/cgv"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ color: "inherit", textDecoration: "underline" }}
+                    >
+                      conditions de vente
+                    </a>{" "}
+                    et la{" "}
+                    <a
+                      href="/confidentialite"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ color: "inherit", textDecoration: "underline" }}
+                    >
+                      politique de confidentialité
+                    </a>
+                    .
+                  </span>
+                </label>
 
                 {erreur && (
                   <div className="login-alert erreur">{erreur}</div>
