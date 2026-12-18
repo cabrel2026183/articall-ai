@@ -22,7 +22,11 @@ const sections: SectionLegale[] = [
   {
     titre: "Offre et prix",
     paragraphes: [
-      `L'abonnement est de ${TARIF_MENSUEL} € par mois. Des frais d'installation uniques de ${TARIF_INSTALLATION} € s'appliquent à la souscription. Le détail des fonctionnalités incluses est présenté sur la page de tarifs.`,
+      `L'abonnement est de ${TARIF_MENSUEL} € par mois. ${
+        TARIF_INSTALLATION > 0
+          ? `Des frais d'installation uniques de ${TARIF_INSTALLATION} € s'appliquent à la souscription.`
+          : "Aucun frais d'installation n'est facturé à la souscription."
+      } Le détail des fonctionnalités incluses est présenté sur la page de tarifs.`,
       MENTION_TVA,
       "L'éditeur peut modifier ses tarifs. Toute modification est notifiée au client avec un préavis raisonnable et ne s'applique qu'à compter de la période suivante ; le client peut résilier avant son entrée en vigueur.",
     ],
@@ -45,7 +49,11 @@ const sections: SectionLegale[] = [
     titre: "Durée et résiliation",
     paragraphes: [
       "L'abonnement est souscrit pour une durée d'un mois, renouvelée tacitement par périodes mensuelles successives.",
-      "Le client peut résilier à tout moment depuis son espace ou par email. La résiliation prend effet à la fin de la période mensuelle en cours ; toute période commencée reste due et n'est pas remboursée. Les frais d'installation ne sont pas remboursables.",
+      `Le client peut résilier à tout moment depuis son espace ou par email. La résiliation prend effet à la fin de la période mensuelle en cours ; toute période commencée reste due et n'est pas remboursée.${
+        TARIF_INSTALLATION > 0
+          ? " Les frais d'installation ne sont pas remboursables."
+          : ""
+      }`,
       "Après la résiliation, le client peut demander l'export de ses données pendant un délai raisonnable. Passé ce délai, elles sont supprimées ou anonymisées, sous réserve des obligations légales de conservation.",
     ],
   },
