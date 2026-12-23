@@ -41,7 +41,7 @@ const sections: SectionLegale[] = [
     titre: "Paiement",
     paragraphes: [
       "Le paiement s'effectue en ligne par carte bancaire via le prestataire de paiement Stripe. L'abonnement est prélevé automatiquement à chaque échéance mensuelle.",
-      "En cas d'échec de paiement, l'éditeur peut suspendre l'accès au service jusqu'à régularisation. Les sommes dues portent intérêt au taux légal. Pour un client professionnel, tout retard de paiement entraîne de plein droit une indemnité forfaitaire de recouvrement de 40 €.",
+      "En cas d'échec de paiement, l'éditeur peut suspendre l'accès au service jusqu'à régularisation. Les sommes dues portent intérêt, de plein droit, à un taux égal à trois fois le taux d'intérêt légal. Pour un client professionnel, tout retard de paiement entraîne de plein droit une indemnité forfaitaire de recouvrement de 40 €.",
       "Une facture est mise à disposition du client pour chaque paiement.",
     ],
   },
@@ -90,9 +90,9 @@ const sections: SectionLegale[] = [
     ],
   },
   {
-    titre: "Médiation, droit applicable et litiges",
+    titre: "Droit applicable et litiges",
     paragraphes: [
-      `Les CGV sont soumises au droit français. En cas de difficulté, le client contacte d'abord l'éditeur à ${E.email} afin de rechercher une solution amiable. À défaut, les tribunaux français sont compétents.`,
+      `Les CGV sont soumises au droit français. En cas de difficulté, le client contacte d'abord l'éditeur à ${E.email} afin de rechercher une solution amiable. À défaut, les tribunaux compétents du ressort de Melun sont seuls compétents.`,
     ],
   },
 ];
