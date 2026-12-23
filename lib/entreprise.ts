@@ -24,7 +24,7 @@ export const ENTREPRISE = {
   siteUrl: "https://app.articallai.com",
   // true = TVA facturée (prix HT + TVA). false = franchise en base de TVA.
   tvaApplicable: false,
-  derniereMiseAJour: "23 novembre 2026",
+  derniereMiseAJour: "23 décembre 2026",
 };
 
 export const MENTION_TVA = ENTREPRISE.tvaApplicable

@@ -34,7 +34,7 @@ const sections: SectionLegale[] = [
   {
     titre: "Période d'essai",
     paragraphes: [
-      `Une période d'essai de ${TARIF_ESSAI_JOURS} jours est proposée à la première souscription. À son terme, l'abonnement payant démarre, sauf résiliation avant la fin de l'essai.`,
+      `Une période d'essai de ${TARIF_ESSAI_JOURS} jours est proposée à la première souscription. À l'issue de l'essai, la poursuite du service est conditionnée à la souscription de l'abonnement payant, qui prend effet au paiement ; aucun prélèvement n'est effectué sans souscription préalable de la part du client.`,
     ],
   },
   {
