@@ -8,6 +8,7 @@ import {
   TARIF_INSTALLATION,
   TARIF_INCLUS,
 } from "../../../lib/tarifs";
+import { ENTREPRISE } from "../../../lib/entreprise";
 
 type AbonnementInfo = {
   subscription_plan: string;
@@ -277,11 +278,9 @@ export default function AbonnementSettingsPage() {
         <p className="mt-4 text-center text-xs text-gray-500">
           Paiement sécurisé par Stripe. Une question ?{" "}
           <a
-            href="mailto:contact@articallai.fr"
+            href={`mailto:${ENTREPRISE.email}`}
             className="font-semibold text-blue-600"
-          >
-            contact@articallai.fr
-          </a>
+          >{ENTREPRISE.email}</a>
         </p>
       </div>
     </main>

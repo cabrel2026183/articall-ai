@@ -82,6 +82,19 @@ export async function POST(request: NextRequest) {
       error
     );
 
+    if (
+      error instanceof Stripe.errors.StripeInvalidRequestError &&
+      error.code === "resource_missing"
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Le client Stripe associé à ce compte est introuvable (créé dans un autre mode Stripe ?).",
+        },
+        { status: 400 }
+      );
+    }
+
     return NextResponse.json(
       { error: "Impossible d'ouvrir le portail client." },
       { status: 500 }
