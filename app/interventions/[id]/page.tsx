@@ -17,8 +17,6 @@ import InterventionHeader from "../../../components/intervention/Header";
 import ClientCard from "../../../components/intervention/ClientCard";
 import DiagnosticCard from "../../../components/intervention/DiagnosticCard";
 import PaymentCard from "../../../components/intervention/PaymentCard";
-import PhotosCard from "../../../components/intervention/PhotosCard";
-import SignatureCard from "../../../components/intervention/SignatureCard";
 import ActionsCard from "../../../components/intervention/ActionsCard";
 import InterventionProgressCard from "../../../components/intervention/InterventionProgressCard";
 import TimelineCard from "../../../components/intervention/TimelineCard";
@@ -466,7 +464,17 @@ const roleFinal = profile?.role || "technicien";
               <ClientCard call={call} />
               <ProblemCard call={call} />
               <DiagnosticCard call={call} />
-              <PhotosCard
+            </div>
+
+            <div
+              style={{
+                display: "grid",
+                gap: "20px",
+              }}
+            >
+              <PaymentCard call={call} />
+
+              <InterventionProgressCard
                 call={call}
                 onPhotoSaved={(type, url) =>
                   setCall((currentCall) => {
@@ -477,9 +485,6 @@ const roleFinal = profile?.role || "technicien";
                       : { ...currentCall, photo_after_url: url };
                   })
                 }
-              />
-              <SignatureCard
-                call={call}
                 onSignatureSaved={(url) =>
                   setCall((currentCall) =>
                     currentCall
@@ -492,17 +497,6 @@ const roleFinal = profile?.role || "technicien";
                   )
                 }
               />
-            </div>
-
-            <div
-              style={{
-                display: "grid",
-                gap: "20px",
-              }}
-            >
-              <PaymentCard call={call} />
-
-              <InterventionProgressCard call={call} />
 
               <div className="intervention-no-print">
                

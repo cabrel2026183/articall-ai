@@ -11,9 +11,16 @@ type PhotosCardProps = {
   // Prévient la page qu'une photo vient d'être enregistrée (pour mettre à
   // jour la progression sans recharger).
   onPhotoSaved?: (type: "before" | "after", url: string) => void;
+  // Si renseigné : n'affiche que cette photo, sans carte (intégré à la
+  // progression). Sinon : l'ancienne carte avec les deux photos.
+  type?: "before" | "after";
 };
 
-export default function PhotosCard({ call, onPhotoSaved }: PhotosCardProps) {
+export default function PhotosCard({
+  call,
+  onPhotoSaved,
+  type: typeUnique,
+}: PhotosCardProps) {
   const [photoBeforeUrl, setPhotoBeforeUrl] = useState(
     call.photo_before_url || ""
   );
@@ -113,6 +120,17 @@ export default function PhotosCard({ call, onPhotoSaved }: PhotosCardProps) {
     } finally {
       setUploading(false);
     }
+  }
+
+  if (typeUnique) {
+    return (
+      <PhotoBox
+        title={typeUnique === "before" ? "Avant" : "Après"}
+        image={typeUnique === "before" ? photoBeforeUrl : photoAfterUrl}
+        loading={typeUnique === "before" ? uploadingBefore : uploadingAfter}
+        onSelect={(file) => uploadPhoto(file, typeUnique)}
+      />
+    );
   }
 
   return (

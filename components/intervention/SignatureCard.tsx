@@ -12,11 +12,14 @@ type SignatureCardProps = {
   // Prévient la page que la signature vient d'être enregistrée (pour mettre
   // à jour la progression sans recharger).
   onSignatureSaved?: (signatureUrl: string) => void;
+  // Intégré à la progression : sans carte ni titre.
+  embedded?: boolean;
 };
 
 export default function SignatureCard({
   call,
   onSignatureSaved,
+  embedded = false,
 }: SignatureCardProps) {
   const [signatureUrl, setSignatureUrl] = useState(
     call.signature_url || ""
@@ -66,11 +69,12 @@ export default function SignatureCard({
   
 
   return (
-    <div id="carte-signature">
-    <Card>
-      <h3 style={{ marginTop: 0 }}>
-        ✍️ Signature du client
-      </h3>
+    <Enveloppe embedded={embedded}>
+      {!embedded && (
+        <h3 style={{ marginTop: 0 }}>
+          ✍️ Signature du client
+        </h3>
+      )}
 
       {signatureUrl ? (
         <div
@@ -163,7 +167,23 @@ export default function SignatureCard({
           )}
         </div>
       )}
-    </Card>
+    </Enveloppe>
+  );
+}
+function Enveloppe({
+  embedded,
+  children,
+}: {
+  embedded: boolean;
+  children: React.ReactNode;
+}) {
+  if (embedded) {
+    return <div>{children}</div>;
+  }
+
+  return (
+    <div id="carte-signature">
+      <Card>{children}</Card>
     </div>
   );
 }

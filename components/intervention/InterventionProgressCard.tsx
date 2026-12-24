@@ -1,10 +1,15 @@
 "use client";
 
+import { useState } from "react";
 import Card from "../ui/Card";
+import PhotosCard from "./PhotosCard";
+import SignatureCard from "./SignatureCard";
 import type { Call } from "../../lib/types";
 
 type InterventionProgressCardProps = {
   call: Call;
+  onPhotoSaved?: (type: "before" | "after", url: string) => void;
+  onSignatureSaved?: (url: string) => void;
 };
 
 type Etape = {
@@ -14,7 +19,7 @@ type Etape = {
   fait: boolean;
   actuelle: boolean;
   // Étapes « donnée » (photos, signature) : carte à atteindre au clic.
-  ancre?: string;
+  action?: "photo_avant" | "photo_apres" | "signature";
   vignette?: string | null;
   texteFait?: string;
 };
@@ -41,25 +46,12 @@ function indexStatut(status: string | null): number {
   }
 }
 
-function aller(ancre: string) {
-  const element = document.getElementById(ancre);
-
-  if (!element) return;
-
-  element.scrollIntoView({ behavior: "smooth", block: "center" });
-
-  element.animate(
-    [
-      { boxShadow: "0 0 0 4px rgba(37, 99, 235, 0.55)" },
-      { boxShadow: "0 0 0 0 rgba(37, 99, 235, 0)" },
-    ],
-    { duration: 1400 }
-  );
-}
-
 export default function InterventionProgressCard({
   call,
+  onPhotoSaved,
+  onSignatureSaved,
 }: InterventionProgressCardProps) {
+  const [ouvert, setOuvert] = useState<string | null>(null);
   const index = indexStatut(call.status);
 
   // Une étape « statut » est terminée quand on est passé à la suivante,
@@ -105,7 +97,7 @@ export default function InterventionProgressCard({
       icon: "📷",
       fait: Boolean(call.photo_before_url),
       actuelle: false,
-      ancre: "carte-photos",
+      action: "photo_avant",
       vignette: call.photo_before_url,
       texteFait: "Photo enregistrée",
     },
@@ -116,7 +108,7 @@ export default function InterventionProgressCard({
       icon: "📸",
       fait: Boolean(call.photo_after_url),
       actuelle: false,
-      ancre: "carte-photos",
+      action: "photo_apres",
       vignette: call.photo_after_url,
       texteFait: "Photo enregistrée",
     },
@@ -126,7 +118,7 @@ export default function InterventionProgressCard({
       icon: "✍️",
       fait: Boolean(call.signature_url),
       actuelle: false,
-      ancre: "carte-signature",
+      action: "signature",
       texteFait: call.signature_date
         ? `Signé le ${new Date(call.signature_date).toLocaleDateString(
             "fr-FR"
@@ -142,7 +134,7 @@ export default function InterventionProgressCard({
 
       <div style={{ display: "grid", gap: "12px" }}>
         {etapes.map((etape) => {
-          const estDonnee = Boolean(etape.ancre);
+          const estDonnee = Boolean(etape.action);
 
           // Les étapes à venir sont atténuées, sauf photos et signature une
           // fois le technicien arrivé : elles se font à ce moment-là.
@@ -151,9 +143,11 @@ export default function InterventionProgressCard({
             !etape.actuelle &&
             !(estDonnee && index >= 3);
 
+          const estOuvert = ouvert === etape.id;
+
           return (
+            <div key={etape.id}>
             <div
-              key={etape.id}
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -218,11 +212,11 @@ export default function InterventionProgressCard({
                 />
               )}
 
-              {etape.ancre && (
+              {etape.action && (
                 <button
                   type="button"
                   className="intervention-no-print"
-                  onClick={() => aller(etape.ancre as string)}
+                  onClick={() => setOuvert(estOuvert ? null : etape.id)}
                   style={{
                     padding: "7px 11px",
                     borderRadius: "9px",
@@ -237,9 +231,39 @@ export default function InterventionProgressCard({
                     whiteSpace: "nowrap",
                   }}
                 >
-                  {etape.fait ? "Voir" : "Ajouter"}
+                  {estOuvert ? "Fermer" : etape.fait ? "Voir" : "Ajouter"}
                 </button>
               )}
+            </div>
+
+            {estOuvert && etape.action && (
+              <div
+                style={{
+                  marginTop: "12px",
+                  marginLeft: "48px",
+                  padding: "14px",
+                  border: "1px solid #e2e8f0",
+                  borderRadius: "14px",
+                  background: "#f8fafc",
+                }}
+              >
+                {etape.action === "signature" ? (
+                  <SignatureCard
+                    call={call}
+                    embedded
+                    onSignatureSaved={onSignatureSaved}
+                  />
+                ) : (
+                  <PhotosCard
+                    call={call}
+                    type={
+                      etape.action === "photo_avant" ? "before" : "after"
+                    }
+                    onPhotoSaved={onPhotoSaved}
+                  />
+                )}
+              </div>
+            )}
             </div>
           );
         })}
