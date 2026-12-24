@@ -54,19 +54,29 @@ function Carte({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section
+      className={`rounded-2xl border p-5 shadow-sm ${
+        alerte
+          ? "border-red-200 bg-red-50"
+          : "border-slate-200 bg-white"
+      }`}
+    >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h3 className="flex items-center gap-2 text-base font-semibold text-slate-900">
+        <h3
+          className={`flex items-center gap-2 text-base font-semibold ${
+            alerte ? "text-red-800" : "text-slate-900"
+          }`}
+        >
           <Icone
             size={18}
-            className={alerte ? "text-red-500" : "text-slate-400"}
+            className={alerte ? "text-red-600" : "text-slate-400"}
           />
           {titre}
           {compteur !== undefined && (
             <span
               className={`rounded-full px-2 py-0.5 text-xs font-bold ${
                 alerte && compteur > 0
-                  ? "bg-red-100 text-red-700"
+                  ? "bg-red-600 text-white"
                   : "bg-slate-100 text-slate-600"
               }`}
             >
@@ -81,9 +91,13 @@ function Carte({
   );
 }
 
-function Vide({ texte }: { texte: string }) {
+function Vide({ texte, rouge }: { texte: string; rouge?: boolean }) {
   return (
-    <p className="rounded-xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">
+    <p
+      className={`rounded-xl px-4 py-6 text-center text-sm ${
+        rouge ? "bg-white/70 text-red-700" : "bg-slate-50 text-slate-500"
+      }`}
+    >
       {texte}
     </p>
   );
@@ -93,10 +107,12 @@ function VoirPlus({
   total,
   ouvert,
   onClick,
+  rouge,
 }: {
   total: number;
   ouvert: boolean;
   onClick: () => void;
+  rouge?: boolean;
 }) {
   if (total <= NOMBRE_LIGNES_VISIBLES) return null;
 
@@ -104,7 +120,11 @@ function VoirPlus({
     <button
       type="button"
       onClick={onClick}
-      className="mt-3 w-full rounded-xl border border-slate-200 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+      className={`mt-3 w-full rounded-xl border py-2 text-sm font-semibold transition ${
+        rouge
+          ? "border-red-200 bg-white/70 text-red-700 hover:bg-white"
+          : "border-slate-200 text-slate-600 hover:bg-slate-50"
+      }`}
     >
       {ouvert ? "Réduire la liste" : `Voir les ${total}`}
     </button>
@@ -118,6 +138,7 @@ function Ligne({
   titre,
   detail,
   droite,
+  rouge,
 }: {
   href: string;
   repere?: string;
@@ -125,11 +146,14 @@ function Ligne({
   titre: string;
   detail: string;
   droite?: string;
+  rouge?: boolean;
 }) {
   return (
     <Link
       href={href}
-      className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-slate-50"
+      className={`flex items-center gap-3 rounded-xl px-3 py-2.5 transition ${
+        rouge ? "hover:bg-white/80" : "hover:bg-slate-50"
+      }`}
     >
       {repere && (
         <span
@@ -144,10 +168,22 @@ function Ligne({
         <span className="block truncate text-sm font-semibold text-slate-900">
           {titre}
         </span>
-        <span className="block truncate text-xs text-slate-500">{detail}</span>
+        <span
+          className={`block truncate text-xs ${
+            rouge ? "text-red-700/80" : "text-slate-500"
+          }`}
+        >
+          {detail}
+        </span>
       </span>
       {droite && (
-        <span className="shrink-0 text-xs text-slate-400">{droite}</span>
+        <span
+          className={`shrink-0 text-xs ${
+            rouge ? "font-semibold text-red-600" : "text-slate-400"
+          }`}
+        >
+          {droite}
+        </span>
       )}
       <ChevronRight size={16} className="shrink-0 text-slate-300" />
     </Link>
@@ -217,7 +253,7 @@ export default function Apercu({ calls }: { calls: Call[] }) {
           alerte
         >
           {urgences.length === 0 ? (
-            <Vide texte="Rien d'urgent pour le moment." />
+            <Vide texte="Rien d'urgent pour le moment." rouge />
           ) : (
             <div className="grid gap-1">
               {(urgencesTout
@@ -234,6 +270,7 @@ export default function Apercu({ calls }: { calls: Call[] }) {
                       .join(" · ") || "—"
                   }
                   droite={depuis(call.created_at)}
+                  rouge
                 />
               ))}
             </div>
@@ -242,6 +279,7 @@ export default function Apercu({ calls }: { calls: Call[] }) {
             total={urgences.length}
             ouvert={urgencesTout}
             onClick={() => setUrgencesTout((valeur) => !valeur)}
+            rouge
           />
         </Carte>
 
