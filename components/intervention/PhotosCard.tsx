@@ -8,9 +8,12 @@ import type { Call } from "../../lib/types";
 
 type PhotosCardProps = {
   call: Call;
+  // Prévient la page qu'une photo vient d'être enregistrée (pour mettre à
+  // jour la progression sans recharger).
+  onPhotoSaved?: (type: "before" | "after", url: string) => void;
 };
 
-export default function PhotosCard({ call }: PhotosCardProps) {
+export default function PhotosCard({ call, onPhotoSaved }: PhotosCardProps) {
   const [photoBeforeUrl, setPhotoBeforeUrl] = useState(
     call.photo_before_url || ""
   );
@@ -97,6 +100,8 @@ export default function PhotosCard({ call }: PhotosCardProps) {
         setPhotoAfterUrl(photoUrl);
       }
 
+      onPhotoSaved?.(type, photoUrl);
+
       alert(
         type === "before"
           ? "✅ Photo avant enregistrée"
@@ -111,6 +116,7 @@ export default function PhotosCard({ call }: PhotosCardProps) {
   }
 
   return (
+    <div id="carte-photos">
     <Card>
       <h3 style={{ marginTop: 0 }}>📸 Photos</h3>
 
@@ -138,6 +144,7 @@ export default function PhotosCard({ call }: PhotosCardProps) {
         />
       </div>
     </Card>
+    </div>
   );
 }
 

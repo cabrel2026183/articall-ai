@@ -466,8 +466,32 @@ const roleFinal = profile?.role || "technicien";
               <ClientCard call={call} />
               <ProblemCard call={call} />
               <DiagnosticCard call={call} />
-              <PhotosCard call={call} />
-              <SignatureCard call={call} />
+              <PhotosCard
+                call={call}
+                onPhotoSaved={(type, url) =>
+                  setCall((currentCall) => {
+                    if (!currentCall) return currentCall;
+
+                    return type === "before"
+                      ? { ...currentCall, photo_before_url: url }
+                      : { ...currentCall, photo_after_url: url };
+                  })
+                }
+              />
+              <SignatureCard
+                call={call}
+                onSignatureSaved={(url) =>
+                  setCall((currentCall) =>
+                    currentCall
+                      ? {
+                          ...currentCall,
+                          signature_url: url,
+                          signature_date: new Date().toISOString(),
+                        }
+                      : currentCall
+                  )
+                }
+              />
             </div>
 
             <div
@@ -478,9 +502,7 @@ const roleFinal = profile?.role || "technicien";
             >
               <PaymentCard call={call} />
 
-              <InterventionProgressCard
-                status={call.status}
-              />
+              <InterventionProgressCard call={call} />
 
               <div className="intervention-no-print">
                

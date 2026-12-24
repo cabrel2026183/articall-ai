@@ -41,6 +41,7 @@ export default function ActionsCard({
   const [updatingStatus, setUpdatingStatus] = useState(false);
 const [deleting, setDeleting] = useState(false);
 const [showFinishDialog, setShowFinishDialog] = useState(false);
+const [elementsManquants, setElementsManquants] = useState<string[]>([]);
 const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
 const [quoteLieeId, setQuoteLieeId] = useState<string | null>(null);
@@ -839,6 +840,18 @@ async function passerEtapeSuivante() {
   }
 
   if (status === "in_progress") {
+    // Photo après et signature sont recommandées : on prévient, sans bloquer.
+    const manquants: string[] = [];
+
+    if (!call.photo_after_url) manquants.push("la photo après");
+    if (!call.signature_url) manquants.push("la signature du client");
+
+    if (manquants.length > 0) {
+      setElementsManquants(manquants);
+      setShowFinishDialog(true);
+      return;
+    }
+
     await terminerIntervention();
     return;
   }
@@ -993,7 +1006,7 @@ const isAdmin =
         }}
       >
 
-     {isTechnician && (
+     {(isTechnician || isAdmin) && (
   <>
     {["termine", "completed"].includes(
       call.status?.toLowerCase().trim() ?? ""
@@ -1097,8 +1110,16 @@ const isAdmin =
       <ConfirmDialog
   open={showFinishDialog}
   title="Terminer l'intervention"
-  message="Cette action marquera définitivement l'intervention comme terminée."
-  confirmLabel="Oui, terminer"
+  message={
+    elementsManquants.length > 0
+      ? `Il manque encore ${elementsManquants.join(
+          " et "
+        )}. Vous pouvez les ajouter avant de terminer, ou terminer quand même.`
+      : "Cette action marquera définitivement l'intervention comme terminée."
+  }
+  confirmLabel={
+    elementsManquants.length > 0 ? "Terminer quand même" : "Oui, terminer"
+  }
   variant="success"
   loading={updatingStatus}
   onCancel={() => setShowFinishDialog(false)}

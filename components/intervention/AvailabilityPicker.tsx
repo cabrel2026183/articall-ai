@@ -53,8 +53,49 @@ export default function AvailabilityPicker({
     }
   }, [address, problem]);
 
+  // Date saisie à la main : toujours possible, avec ou sans technicien
+  // (artisan seul, ou attribution automatique désactivée).
+  const champDateManuelle = (
+    <div style={{ marginBottom: "15px" }}>
+      <label
+        style={{
+          display: "block",
+          marginBottom: "6px",
+          fontWeight: 700,
+        }}
+      >
+        📅 Date et heure d’intervention
+      </label>
+
+      <input
+        type="datetime-local"
+        value={interventionDate}
+        onChange={(event) => setInterventionDate(event.target.value)}
+        style={{
+          width: "100%",
+          padding: "10px 12px",
+          borderRadius: "9px",
+          border: "1px solid #cbd5e1",
+          background: "white",
+          boxSizing: "border-box",
+        }}
+      />
+
+      <p
+        style={{
+          margin: "6px 0 0",
+          color: "#64748b",
+          fontSize: "13px",
+        }}
+      >
+        Le technicien est facultatif : vous pouvez planifier sans en
+        choisir un.
+      </p>
+    </div>
+  );
+
   if (!attributionAutoActive) {
-    return null;
+    return champDateManuelle;
   }
 
   async function geocoderClient(adresse: string) {
@@ -180,7 +221,7 @@ if (!positionClient) {
 
     if (tousTechniciens.length === 0) {
       setMessage(
-        "Aucun technicien actif et disponible."
+        "Aucun technicien actif et disponible : choisissez simplement la date ci-dessus, vous pourrez intervenir vous-même."
       );
       setLoading(false);
       return;
@@ -427,6 +468,8 @@ setTechniciensCompatibles(
   }
 
   return (
+    <>
+    {champDateManuelle}
     <div
       style={{
         marginBottom: "15px",
@@ -601,8 +644,7 @@ setTechniciensCompatibles(
         </div>
       )}
 
-      {technician &&
-        interventionDate && (
+      {interventionDate && (
           <div
             style={{
               marginTop: "14px",
@@ -614,12 +656,16 @@ setTechniciensCompatibles(
             }}
           >
             <strong>
-              ✓ Attribution proposée
+              {technician
+                ? "✓ Attribution proposée"
+                : "✓ Intervention planifiée"}
             </strong>
 
-            <div>
-              👷 {technician}
-            </div>
+            {technician && (
+              <div>
+                👷 {technician}
+              </div>
+            )}
 
             <div>
               📅{" "}
@@ -630,5 +676,6 @@ setTechniciensCompatibles(
           </div>
         )}
     </div>
+    </>
   );
 }

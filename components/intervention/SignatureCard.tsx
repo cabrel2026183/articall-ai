@@ -9,9 +9,15 @@ import type { Call } from "../../lib/types";
 
 type SignatureCardProps = {
   call: Call;
+  // Prévient la page que la signature vient d'être enregistrée (pour mettre
+  // à jour la progression sans recharger).
+  onSignatureSaved?: (signatureUrl: string) => void;
 };
 
-export default function SignatureCard({ call }: SignatureCardProps) {
+export default function SignatureCard({
+  call,
+  onSignatureSaved,
+}: SignatureCardProps) {
   const [signatureUrl, setSignatureUrl] = useState(
     call.signature_url || ""
   );
@@ -46,6 +52,7 @@ export default function SignatureCard({ call }: SignatureCardProps) {
 
     setSignatureUrl(signatureDataUrl);
     setShowSignaturePad(false);
+    onSignatureSaved?.(signatureDataUrl);
 
     await addCallEvent({
   callId: call.id,
@@ -59,6 +66,7 @@ export default function SignatureCard({ call }: SignatureCardProps) {
   
 
   return (
+    <div id="carte-signature">
     <Card>
       <h3 style={{ marginTop: 0 }}>
         ✍️ Signature du client
@@ -156,5 +164,6 @@ export default function SignatureCard({ call }: SignatureCardProps) {
         </div>
       )}
     </Card>
+    </div>
   );
 }
