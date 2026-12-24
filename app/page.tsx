@@ -558,7 +558,7 @@ if (role === "technicien") {
               color: "#0f172a",
             }}
           >
-            📋 Interventions
+            Interventions
           </h2>
 
           <div
@@ -572,8 +572,8 @@ if (role === "technicien") {
           >
             {(
               [
-                { id: "tableau", label: "📋 Tableau" },
-                { id: "calendrier", label: "📅 Calendrier" },
+                { id: "tableau", label: "Tableau" },
+                { id: "calendrier", label: "Calendrier" },
               ] as const
             ).map((onglet) => (
               <button
@@ -617,6 +617,9 @@ if (role === "technicien") {
             <InterventionsTable
               calls={calls}
               afficherDate={afficherDate}
+              search={search}
+              filtreUrgence={filtreUrgence}
+              filtreTechnicien={filtreTechnicien}
             />
           </>
         ) : (

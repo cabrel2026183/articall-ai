@@ -1,14 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 import type { Call } from "../lib/types";
+import Pastille, {
+  pastilleStatut,
+  pastilleUrgence,
+} from "./ui/Pastille";
 
 type InterventionsTableProps = {
   calls: Call[];
   afficherDate: (date: string) => string;
+  search?: string;
+  filtreUrgence?: string;
+  filtreTechnicien?: string;
 };
+
+const PAR_PAGE = 25;
 
 type FactureResume = {
   total_amount: number | null;
@@ -18,8 +27,12 @@ type FactureResume = {
 export default function InterventionsTable({
   calls,
   afficherDate,
+  search = "",
+  filtreUrgence = "tous",
+  filtreTechnicien = "tous",
 }: InterventionsTableProps) {
   const router = useRouter();
+  const [limite, setLimite] = useState(PAR_PAGE);
 
   const [facturesParIntervention, setFacturesParIntervention] = useState<
     Map<string, FactureResume>
@@ -120,165 +133,165 @@ export default function InterventionsTable({
     router.push(`/interventions/${id}`);
   }
 
+  const appelsFiltres = useMemo(() => {
+    const texte = search.trim().toLowerCase();
+    const chiffres = texte.replace(/\D/g, "");
+
+    return calls.filter((call) => {
+      if (
+        filtreUrgence !== "tous" &&
+        (call.urgency || "normal") !== filtreUrgence
+      ) {
+        return false;
+      }
+
+      if (filtreTechnicien !== "tous" && call.technician !== filtreTechnicien) {
+        return false;
+      }
+
+      if (texte) {
+        const nom = (call.client_name || "").toLowerCase();
+        const telephone = (call.client_phone || "").replace(/\s/g, "");
+        const parNom = nom.includes(texte);
+        const parTelephone =
+          chiffres.length > 0 && telephone.includes(chiffres);
+
+        if (!parNom && !parTelephone) return false;
+      }
+
+      return true;
+    });
+  }, [calls, search, filtreUrgence, filtreTechnicien]);
+
+  const appelsAffiches = appelsFiltres.slice(0, limite);
+
   return (
-    <div
-      style={{
-        marginTop: "30px",
-        overflowX: "auto",
-      }}
-    >
-      <h2>📋 Tableau des interventions</h2>
-
-      <table
-        style={{
-          width: "100%",
-          borderCollapse: "collapse",
-          background: "#fff",
-        }}
-      >
-        <thead>
-          <tr style={{ background: "#f5f5f5" }}>
-            <th style={th}>Client</th>
-            <th style={th}>Téléphone</th>
-            <th style={th}>Technicien</th>
-            <th style={th}>Date</th>
-            <th style={th}>Montant</th>
-            <th style={th}>Paiement</th>
-            <th style={th}>Statut</th>
-            <th style={th}>Urgence</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {calls.length === 0 ? (
-            <tr>
-              <td
-                colSpan={8}
-                style={{
-                  ...td,
-                  textAlign: "center",
-                  padding: "30px",
-                  color: "#64748b",
-                }}
-              >
-                Aucune intervention trouvée.
-              </td>
+    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className={th}>Client</th>
+              <th className={th}>Téléphone</th>
+              <th className={th}>Technicien</th>
+              <th className={th}>Date</th>
+              <th className={`${th} text-right`}>Montant</th>
+              <th className={th}>Paiement</th>
+              <th className={th}>Statut</th>
+              <th className={th}>Urgence</th>
             </tr>
-          ) : (
-            calls.map((call) => {
-              const facture = facturesParIntervention.get(call.id);
+          </thead>
 
-              return (
-                <tr
-                  key={call.id}
-                  tabIndex={0}
-                  onClick={() => ouvrirIntervention(call.id)}
-                  onKeyDown={(event) => {
-                    if (
-                      event.key === "Enter" ||
-                      event.key === " "
-                    ) {
-                      event.preventDefault();
-                      ouvrirIntervention(call.id);
-                    }
-                  }}
-                  style={{
-                    cursor: "pointer",
-                  }}
-                  onMouseEnter={(event) => {
-                    event.currentTarget.style.background =
-                      "#f8fafc";
-                  }}
-                  onMouseLeave={(event) => {
-                    event.currentTarget.style.background =
-                      "transparent";
-                  }}
+          <tbody>
+            {appelsAffiches.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={8}
+                  className="px-4 py-10 text-center text-slate-500"
                 >
-                  <td style={td}>
-                    <span
-                      style={{
-                        color: "#2563eb",
-                        fontWeight: 700,
-                      }}
+                  Aucune intervention trouvée.
+                </td>
+              </tr>
+            ) : (
+              appelsAffiches.map((call) => {
+                const facture = facturesParIntervention.get(call.id);
+
+                return (
+                  <tr
+                    key={call.id}
+                    tabIndex={0}
+                    onClick={() => ouvrirIntervention(call.id)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        ouvrirIntervention(call.id);
+                      }
+                    }}
+                    className="cursor-pointer border-b border-slate-100 transition last:border-b-0 hover:bg-slate-50 focus:bg-slate-50 focus:outline-none"
+                  >
+                    <td className={`${td} font-semibold text-slate-900`}>
+                      {call.client_name || "Client non renseigné"}
+                    </td>
+
+                    <td className={`${td} text-slate-600`}>
+                      {call.client_phone || "—"}
+                    </td>
+
+                    <td className={`${td} text-slate-600`}>
+                      {call.technician && call.technician !== "vide"
+                        ? call.technician
+                        : "—"}
+                    </td>
+
+                    <td className={`${td} text-slate-600`}>
+                      {call.created_at ? afficherDate(call.created_at) : "—"}
+                    </td>
+
+                    <td
+                      className={`${td} text-right font-semibold tabular-nums text-slate-900`}
                     >
-                      {call.client_name ||
-                        "Client non renseigné"}
-                    </span>
-                  </td>
+                      {facture
+                        ? Number(facture.total_amount || 0).toLocaleString(
+                            "fr-FR",
+                            {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            }
+                          ) + " €"
+                        : "—"}
+                    </td>
 
-                  <td style={td}>
-                    {call.client_phone || "-"}
-                  </td>
+                    <td className={td}>
+                      {!facture ? (
+                        <span className="text-slate-400">—</span>
+                      ) : facture.status === "paye" ? (
+                        <Pastille
+                          label="Payé"
+                          classes="bg-emerald-100 text-emerald-800"
+                        />
+                      ) : (
+                        <Pastille
+                          label="Non payé"
+                          classes="bg-red-100 text-red-700"
+                        />
+                      )}
+                    </td>
 
-                  <td style={td}>
-                    {call.technician &&
-                    call.technician !== "vide"
-                      ? call.technician
-                      : "-"}
-                  </td>
+                    <td className={td}>
+                      <Pastille {...pastilleStatut(call.status)} />
+                    </td>
 
-                  <td style={td}>
-                    {call.created_at
-                      ? afficherDate(call.created_at)
-                      : "-"}
-                  </td>
+                    <td className={td}>
+                      <Pastille {...pastilleUrgence(call.urgency)} />
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
 
-                  <td style={td}>
-                    {facture
-                      ? Number(
-                          facture.total_amount || 0
-                        ).toLocaleString("fr-FR", {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2,
-                        }) + " €"
-                      : "-"}
-                  </td>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-sm text-slate-500">
+        <span>
+          {`${appelsAffiches.length} sur ${appelsFiltres.length} intervention${
+            appelsFiltres.length > 1 ? "s" : ""
+          }`}
+        </span>
 
-                  <td style={td}>
-                    {!facture
-                      ? "-"
-                      : facture.status === "paye"
-                        ? "✅ Payé"
-                        : "💸 Non payé"}
-                  </td>
-
-                  <td style={td}>
-                    {call.status === "nouveau"
-                      ? "🟡 Nouveau"
-                      : call.status === "rappelé"
-                        ? "🟢 Rappelé"
-                        : call.status === "termine" ||
-                            call.status === "terminé"
-                          ? "🔵 Terminé"
-                          : call.status || "-"}
-                  </td>
-
-                  <td style={td}>
-                    {call.urgency === "urgent"
-                      ? "🔴 Urgent"
-                      : call.urgency === "important"
-                        ? "🟠 Important"
-                        : "🟢 Normal"}
-                  </td>
-                </tr>
-              );
-            })
-          )}
-        </tbody>
-      </table>
+        {appelsFiltres.length > limite && (
+          <button
+            type="button"
+            onClick={() => setLimite((valeur) => valeur + PAR_PAGE)}
+            className="rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            Voir plus
+          </button>
+        )}
+      </div>
     </div>
   );
 }
 
-const th: React.CSSProperties = {
-  border: "1px solid #ddd",
-  padding: "10px",
-  textAlign: "left",
-  whiteSpace: "nowrap",
-};
-
-const td: React.CSSProperties = {
-  border: "1px solid #ddd",
-  padding: "10px",
-  whiteSpace: "nowrap",
-};
+const th = "whitespace-nowrap px-4 py-3";
+const td = "whitespace-nowrap px-4 py-3";
