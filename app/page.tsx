@@ -538,29 +538,18 @@ if (role === "technicien") {
             ? () => setFormulaireOuvert(true)
             : undefined
         }
-      />
-
-      <section style={{ marginTop: "32px" }}>
+        interventions={
+      <section>
         <div
           style={{
             display: "flex",
             alignItems: "center",
-            justifyContent: "space-between",
+            justifyContent: "flex-end",
             gap: "12px",
             flexWrap: "wrap",
             marginBottom: "16px",
           }}
         >
-          <h2
-            style={{
-              margin: 0,
-              fontSize: "22px",
-              color: "#0f172a",
-            }}
-          >
-            Interventions
-          </h2>
-
           <div
             style={{
               display: "inline-flex",
@@ -626,6 +615,8 @@ if (role === "technicien") {
           <CalendarView calls={calls} />
         )}
       </section>
+        }
+      />
 
       {role === "admin" && formulaireOuvert && (
         <div

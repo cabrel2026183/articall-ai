@@ -9,6 +9,7 @@ export type DashboardStats = {
   urgents: number;
   termines: number;
   appels: number;
+  facturesAEncaisser: number;
 };
 
 type InvoiceStats = Pick<Invoice, "total_amount" | "status">;
@@ -48,6 +49,7 @@ export async function getDashboardStats(
       urgents,
       termines,
       appels,
+      facturesAEncaisser: 0,
     };
   }
 
@@ -67,6 +69,10 @@ export async function getDashboardStats(
 
   const aEncaisser = caTotal - caEncaisse;
 
+  const facturesAEncaisser = invoices.filter(
+    (invoice) => invoice.status !== "paye"
+  ).length;
+
   return {
     caTotal,
     caEncaisse,
@@ -75,5 +81,6 @@ export async function getDashboardStats(
     urgents,
     termines,
     appels,
+    facturesAEncaisser,
   };
 }
